@@ -1,0 +1,12 @@
+.env*
+.work/
+.idea/
+.playwright-cli/
+vendor/
+var/
+.phpunit.cache/
+.phpunit.result.cache
+config.local.php
+*.sqlite*
+*.log
+composer.lock

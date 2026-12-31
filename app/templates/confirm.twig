@@ -1,0 +1,12 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t(title) }}</h1>
+  <p>{{ t(text, params) }}</p>
+  <form method="post" action="/g/{{ group.id }}/{{ action }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="confirm" value="yes">
+    {% if hidden.member is defined %}<input type="hidden" name="member" value="{{ hidden.member }}">{% endif %}
+    <button class="btn{{ safe ? '' : ' danger' }}" type="submit">{{ t(title ~ '_yes') }}</button>
+  </form>
+  <a class="btn secondary" href="/g/{{ group.id }}">{{ t('confirm.cancel') }}</a>
+{% endblock %}

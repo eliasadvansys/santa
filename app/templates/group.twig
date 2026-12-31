@@ -1,0 +1,207 @@
+{% extends 'layout.twig' %}
+{% block title %}{{ group.name }} · {{ t('app.name') }}{% endblock %}
+{% block body %}
+  <h1>{{ group.name }}</h1>
+  {% set budget = group.budget_recommended and group.budget_max ? t('group.budget_range', {min: group.budget_recommended, max: group.budget_max})
+      : (group.budget_recommended ? t('group.budget_about', {n: group.budget_recommended})
+      : (group.budget_max ? t('group.budget_upto', {n: group.budget_max}) : '')) %}
+  <p class="muted">
+    {% if budget %}{{ t('group.budget', {budget: budget}) }}<br>{% endif %}
+    {% if group.exchange_date %}{{ t('group.date', {date: group.exchange_date|date('d.m.Y')}) }}{% endif %}
+  </p>
+
+  {# Group status #}
+  {% if group.drawn_at %}
+    <span class="status done">{{ t('status.drawn') }}</span>
+    {% if gifts and gifts.total %}<span class="status">{{ t('bought.progress', {n: gifts.bought, total: gifts.total}) }}</span>{% endif %}
+  {% elseif canDraw %}
+    <span class="status go">{{ t('status.can_draw') }}</span>
+  {% else %}
+    <span class="status">{{ t('status.waiting', {ready: readyCount, total: activeCount, min: minMembers}) }}</span>
+  {% endif %}
+
+  {# The giver's slip: only their own recipient #}
+  {% if recipient %}
+    <h2>{{ t('group.you_give') }}</h2>
+    <div class="slip">
+      <b>{{ recipient.display_name }}</b>
+      {% if recipient.surprise %}<p class="muted">{{ t('wish.surprise_label') }}</p>{% endif %}
+      {% if recipient.wish %}<p>{{ recipient.wish|linkify }}</p>{% endif %}
+      {% if budget %}<p class="slip-budget">{{ t('group.budget', {budget: budget}) }}</p>{% endif %}
+    </div>
+    <form method="post" action="/g/{{ group.id }}/bought">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="check"><input type="checkbox" onchange="this.form.submit()"{% if me.gift_bought %} checked{% endif %}> <span>{{ t('bought.label') }}</span></label>
+      <noscript><button class="btn small secondary" type="submit">{{ t('bought.save') }}</button></noscript>
+    </form>
+
+    <h2>{{ t('ask.title') }}</h2>
+    <p class="muted">{{ t('ask.hint', {name: recipient.display_name}) }}</p>
+    {% for q in asked %}
+      <div class="qa"><p><b>{{ t('ask.you') }}</b> {{ q.question }}</p>
+        {% if q.answer %}<p><b>{{ t('ask.reply') }}</b> {{ q.answer|linkify }}</p>{% else %}<p class="muted">{{ t('ask.waiting') }}</p>{% endif %}</div>
+    {% endfor %}
+    <form method="post" action="/g/{{ group.id }}/ask">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <textarea name="question" maxlength="500" required placeholder="{{ t('ask.placeholder') }}" style="min-height:60px"></textarea>
+      <button class="btn secondary" type="submit">{{ t('ask.send') }}</button>
+    </form>
+  {% endif %}
+
+  {# Questions from my anonymous Santa #}
+  {% if toMe %}
+    <h2>{{ t('answer.title') }}</h2>
+    {% for q in toMe %}
+      <div class="qa"><p><b>{{ t('answer.santa') }}</b> {{ q.question }}</p>
+        {% if q.answer %}<p><b>{{ t('answer.you') }}</b> {{ q.answer|linkify }}</p>
+        {% else %}
+        <form method="post" action="/g/{{ group.id }}/answer">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="question" value="{{ q.id }}">
+          <textarea name="answer" maxlength="500" required style="min-height:56px"></textarea>
+          <button class="btn small secondary" type="submit" style="margin-top:6px">{{ t('answer.send') }}</button>
+        </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {# Own wish #}
+  <h2>{{ t('wish.title') }}</h2>
+  <form method="post" action="/g/{{ group.id }}/wish">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="wish">{{ t('wish.label') }}<small>{{ t('wish.hint') }}</small></label>
+    <textarea id="wish" name="wish" maxlength="1000">{{ me.wish }}</textarea>
+    <label class="check"><input type="checkbox" name="surprise" value="1"{% if me.surprise %} checked{% endif %}> <span>{{ t('wish.surprise') }}</span></label>
+    <button class="btn{% if me.ready %} secondary{% endif %}" type="submit">{{ me.ready ? t('wish.update') : t('wish.save') }}</button>
+  </form>
+
+  <details>
+    <summary>{{ t('field.name_in_group') }} · {{ me.display_name }}</summary>
+    <form method="post" action="/g/{{ group.id }}/name">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="group-name">{{ t('field.name_in_group') }}</label>
+      <input id="group-name" type="text" name="name" value="{{ me.display_name }}" minlength="2" maxlength="40" required>
+      <button class="btn secondary" type="submit">{{ t('member.save') }}</button>
+    </form>
+  </details>
+
+  {# Members #}
+  <h2>{{ t('group.members', {n: members|length}) }}</h2>
+  <ul class="list{% if isOwner %} owner-roster{% endif %}">
+    {% for m in members %}
+    <li>
+      <span>{{ m.display_name }}{% if m.user_id == group.owner_id %} <span class="muted">· {{ t('group.owner') }}</span>{% endif %}{% if isOwner %} <a class="muted" href="/g/{{ group.id }}/member/{{ m.id }}">{{ t('owner.edit') }}</a>{% endif %}</span>
+      {% if m.blocked %}<span>{{ t('member.blocked') }}</span>{% elseif isOwner and m.login_locked %}<span>{{ t('member.login_locked_short') }}</span>{% else %}<span class="{{ m.ready ? 'ready' }}">{{ m.ready ? t('member.ready') : t('member.not_ready') }}</span>{% endif %}
+      {% if isOwner %}
+        <small class="member-visit">{{ t('member.last_visit') }} · {% if lastVisits[m.id] %}<time datetime="{{ lastVisits[m.id]|date('c', 'UTC') }}">{{ lastVisits[m.id]|date('d.m.Y H:i', 'Europe/Riga') }}</time>{% else %}{{ t('member.no_visit') }}{% endif %}</small>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if group.drawn_at %}
+    <h2 id="invitations">{{ t('group.invite') }}</h2>
+    <p class="muted">{{ t('group.invite_closed_drawn') }}</p>
+  {% elseif not group.registration_open %}
+    <h2 id="invitations">{{ t('group.invite') }}</h2>
+    <p class="muted">{{ t('group.registration_closed') }}</p>
+  {% elseif not group.drawn_at %}
+    <h2 id="invitations">{{ t('group.invite') }}</h2>
+    <p class="muted">{{ t('group.invite_hint') }}</p>
+    <div class="invite-lang" role="radiogroup" aria-label="{{ t('group.invite_lang') }}">
+      <span class="muted">{{ t('group.invite_lang') }}:</span>
+      {% for l in langs %}
+      <label><input type="radio" name="invite-lang" value="{{ l }}"{% if l == lang %} checked{% endif %}> {{ l|upper }}</label>
+      {% endfor %}
+    </div>
+    <div class="copy">
+      <input type="text" id="invite" value="{{ inviteUrl }}?lang={{ lang }}" data-base="{{ inviteUrl }}" readonly onclick="this.select()">
+      <button class="btn small secondary" type="button" id="copy-invite" data-done="{{ t('group.copied') }}" data-label="{{ t('group.copy') }}">{{ t('group.copy') }}</button>
+    </div>
+    <script>
+      // Clipboard API needs HTTPS or localhost; fall back to select + execCommand elsewhere
+      document.querySelectorAll('input[name="invite-lang"]').forEach(function (r) {
+        r.addEventListener('change', function () {
+          var input = document.getElementById('invite'), btn = document.getElementById('copy-invite');
+          input.value = input.dataset.base + '?lang=' + this.value;
+          btn.textContent = btn.dataset.label;
+        });
+      });
+      document.getElementById('copy-invite').addEventListener('click', function () {
+        var btn = this, input = document.getElementById('invite');
+        var done = function () { btn.textContent = btn.dataset.done; };
+        var fallback = function () { input.focus(); input.select(); input.setSelectionRange(0, 99999); if (document.execCommand('copy')) done(); };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(input.value).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    </script>
+  {% endif %}
+
+  {% if isOwner and not group.drawn_at %}
+    <details>
+      <summary>{{ t('invite.rotate') }}</summary>
+      <p class="muted">{{ t('invite.rotate_hint') }}</p>
+      <form method="post" action="/g/{{ group.id }}/invite/rotate">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="previous" value="{{ group.invite_token }}">
+        <button class="btn secondary" type="submit">{{ t('invite.rotate') }}</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if isOwner %}
+    <h2>{{ t('owner.title') }}</h2>
+    <a class="btn secondary" href="/g/{{ group.id }}/settings">{{ t('owner.settings') }}</a>
+    {% if not group.drawn_at %}
+      <form method="post" action="/g/{{ group.id }}/draw">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn" type="submit"{% if not canDraw %} disabled{% endif %}>{{ t('owner.draw') }}</button>
+      </form>
+      {% if not canDraw %}<p class="muted" style="margin-top:6px">{{ t('owner.draw_hint', {min: minMembers}) }}</p>{% endif %}
+      {% if readyCount < activeCount %}
+      <form method="post" action="/g/{{ group.id }}/remind">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn secondary" type="submit">{{ t('owner.remind') }}</button>
+      </form>
+      {% endif %}
+      <a class="btn secondary" href="/g/{{ group.id }}/add">{{ t('owner.add') }}</a>
+      <form method="post" action="/g/{{ group.id }}/registration">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn secondary" type="submit">{{ group.registration_open ? t('owner.close_registration') : t('owner.open_registration') }}</button>
+      </form>
+    {% else %}
+      <p class="muted">{{ t('owner.dispute_hint') }}</p>
+      <details>
+        <summary>{{ t('owner.redraw') }}</summary>
+        <form method="post" action="/g/{{ group.id }}/redraw" style="margin-top:8px">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small secondary" type="submit">{{ t('owner.redraw_btn') }}</button>
+        </form>
+      </details>
+    {% endif %}
+
+    <details>
+      <summary>{{ t('owner.delete_group') }}</summary>
+      <p class="muted" style="margin-top:8px">{{ t('owner.delete_group_hint') }}</p>
+      <form method="post" action="/g/{{ group.id }}/delete">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="btn small danger" type="submit">{{ t('owner.delete_group_btn') }}</button>
+      </form>
+    </details>
+
+    {% if events %}
+    <details open>
+      <summary>{{ t('owner.events') }}</summary>
+      <ul class="list" style="margin-top:6px">
+        {% for e in events %}
+        <li><span>{{ t('event.' ~ e.type, {name: e.name}) }}</span><span>{{ e.created_at|date('d.m H:i', 'Europe/Riga') }}</span></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  {% endif %}
+{% endblock %}

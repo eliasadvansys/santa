@@ -1,0 +1,26 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('register.title') }}</h1>
+  {% if inviteGroup %}<p>{{ t('register.invited', {group: inviteGroup.name, owner: inviteGroup.organizer_name}) }}</p>{% endif %}
+  <form method="post" action="/register{% if inviteToken %}?invite={{ inviteToken }}{% endif %}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if inviteToken %}<input type="hidden" name="invite_token" value="{{ inviteToken }}">{% endif %}
+    <label for="login">{{ t('field.login') }}<small>{{ t('field.login_hint') }}</small></label>
+    <input id="login" type="text" name="login" value="{{ form.login }}" maxlength="30" pattern="[A-Za-z0-9]{3,30}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    {% if errors.login is defined %}<div class="err">{{ t(errors.login) }}</div>{% endif %}
+    <label for="name">{{ t('field.name') }}<small>{{ t('field.name_hint') }}</small></label>
+    <input id="name" type="text" name="name" value="{{ form.name }}" maxlength="40" autocomplete="nickname" required>
+    {% if errors.name is defined %}<div class="err">{{ t(errors.name) }}</div>{% endif %}
+    <label for="email">{{ t('field.email_optional') }}<small>{{ t('field.email_hint') }}</small></label>
+    <input id="email" type="email" name="email" value="{{ form.email }}" autocomplete="email">
+    {% if errors.email is defined %}<div class="err">{{ t(errors.email) }}</div>{% endif %}
+    <label for="password">{{ t('field.password') }}<small>{{ t('field.password_hint') }}</small></label>
+    <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+    {% if errors.password is defined %}<div class="err">{{ t(errors.password) }}</div>{% endif %}
+    <label for="password2">{{ t('field.password_repeat') }}</label>
+    <input id="password2" type="password" name="password2" minlength="8" autocomplete="new-password" required>
+    {% if errors.password2 is defined %}<div class="err">{{ t(errors.password2) }}</div>{% endif %}
+    <button class="btn" type="submit">{{ t('register.submit') }}</button>
+  </form>
+  <p class="muted" style="margin-top:16px">{{ t('register.have_account') }} <a href="/login{% if inviteToken %}?invite={{ inviteToken }}{% endif %}">{{ t('login.submit') }}</a></p>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('nav.groups') }}</h1>
+  {% if groups %}
+    <ul class="group-list">
+      {% for g in groups %}
+      <li>
+        <a href="/g/{{ g.id }}">
+          <strong>{{ g.name }}</strong>
+          <small><b>{{ t(g.owner_id == user.id ? 'home.role_admin' : 'home.role_member') }}</b> · {{ g.drawn_at ? t('status.drawn') : t('home.members', {n: g.member_count}) }}</small>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">{{ t('home.empty') }}</p>
+  {% endif %}
+
+  {% if invitations %}
+    <h2>{{ t('invite.inbox') }}</h2>
+    <ul class="list invitations">
+      {% for invitation in invitations %}
+        <li>
+          <strong>{{ invitation.name }}</strong>
+          <small>{{ t('join.organizer', {owner: invitation.organizer_name}) }}</small>
+          <div class="row">
+            <a class="btn small" href="/invitations/{{ invitation.reference }}">{{ t('invite.accept') }}</a>
+            <form method="post" action="/invitations/{{ invitation.reference }}/decline">
+              <input type="hidden" name="csrf" value="{{ csrf }}">
+              <button type="submit" class="btn small secondary">{{ t('invite.decline') }}</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if user.super_admin %}
+    <h2>{{ t('overview.title') }}</h2>
+    {% if overview %}
+      <ul class="list overview">
+        {% for g in overview %}
+          <li>
+            <strong>{{ g.name }}</strong>
+            <small><b>{{ t('home.role_' ~ g.viewer_role) }}</b></small>
+            <small>{{ t('overview.owner', {login: g.owner_login}) }}</small>
+            <small>{{ t('overview.created', {date: g.created_at|date('d.m.Y H:i', 'Europe/Riga')}) }}</small>
+            <small>{{ t('home.members', {n: g.member_count}) }} · {{ g.drawn ? t('status.drawn') : t('overview.pending') }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ t('overview.empty') }}</p>
+    {% endif %}
+    <a class="btn secondary" href="/admin/password-reset">{{ t('admin_reset.title') }}</a>
+  {% endif %}
+  <a class="btn" href="/new">{{ t('home.create') }}</a>
+{% endblock %}

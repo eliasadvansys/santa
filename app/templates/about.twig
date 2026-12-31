@@ -1,0 +1,9 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('about.title') }}</h1>
+  <p>{{ t('about.text') }}</p>
+  <p>{{ t('about.private') }}</p>
+  <p class="muted">{{ t('about.version', {version: version}) }} <a href="/history">{{ t('nav.history') }}</a></p>
+
+  <p class="muted">{{ t('about.made_by') }} <a href="https://eacode.lv/" rel="noopener">EA Code</a></p>
+{% endblock %}

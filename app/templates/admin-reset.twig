@@ -1,0 +1,17 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('admin_reset.title') }}</h1>
+  {% if link %}
+    <label for="reset-link">{{ t('admin_reset.share', {login: login}) }}</label>
+    <input id="reset-link" type="text" value="{{ link }}" readonly onclick="this.select()">
+  {% else %}
+    {% if result %}<p role="status">{{ t(result) }}</p>{% endif %}
+    <form method="post" action="/admin/password-reset">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="account-login">{{ t('field.login') }}<small>{{ t('admin_reset.hint') }}</small></label>
+      <input id="account-login" name="login" value="{{ login }}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" required>
+      <button class="btn" type="submit">{{ t('admin_reset.submit') }}</button>
+    </form>
+  {% endif %}
+  <a class="btn secondary" href="/groups">{{ t('nav.groups') }}</a>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ groupName }}</h1>
+  <p>{{ t('join.organizer', {owner: organizerName}) }}</p>
+  <form method="post" action="{{ joinPath }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="name">{{ t('field.name_in_group') }}</label>
+    <input id="name" name="name" type="text" value="{{ name }}" minlength="2" maxlength="40" autocomplete="nickname" required{% if error %} aria-invalid="true" aria-describedby="name-error"{% endif %}>
+    {% if error %}<p id="name-error" class="err">{{ t('error.name') }}</p>{% endif %}
+    <button class="btn" type="submit">{{ t('join.accept') }}</button>
+  </form>
+  <a class="btn secondary" href="/groups">{{ t('confirm.cancel') }}</a>
+{% endblock %}

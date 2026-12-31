@@ -1,0 +1,10 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('history.title') }}</h1>
+  {% for r in releases %}
+    <h2>{{ t('history.version', {version: r.version, date: r.date|date('d.m.Y')}) }}</h2>
+    <ul class="notes">
+      {% for line in t('release.' ~ r.version)|split("\n") %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('contact.title') }}</h1>
+
+  {% if choices is defined %}
+    {% if choices %}
+      <ul class="group-list">{% for g in choices %}<li><a href="/contact?group={{ g.id }}">{{ g.name }}</a></li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">{{ t('home.empty') }}</p>
+    {% endif %}
+  {% else %}
+    <p>{{ group.name }}</p>
+    {% if isAdmin %}
+      <h2>{{ t('contact.inbox') }}</h2>
+      {% if inbox %}
+        {% for c in inbox %}
+          <div class="qa">
+            <p class="muted">{{ c.group_name }} · {{ c.from_name ?? t('contact.former_member') }} · {{ t('contact.topic.' ~ c.topic) }} · {{ c.created_at|date('d.m H:i', 'Europe/Riga') }}</p>
+            <p>{{ c.message|linkify }}</p>
+            {% if c.answer %}
+              <p><b>{{ t('contact.your_answer') }}</b> {{ c.answer|linkify }}</p>
+            {% elseif c.can_reply %}
+              <form method="post" action="/contact/answer">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input type="hidden" name="group" value="{{ group.id }}">
+                <input type="hidden" name="message" value="{{ c.id }}">
+                <textarea name="answer" maxlength="2000" required style="min-height:56px" aria-label="{{ t('contact.answer') }}"></textarea>
+                <button class="btn small" type="submit" style="margin-top:6px">{{ t('contact.answer') }}</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted">{{ t('contact.inbox_empty') }}</p>
+      {% endif %}
+    {% endif %}
+
+    {% if not isAdmin %}
+      <h2>{{ t('contact.write') }}</h2>
+      <p class="muted">{{ t('contact.hint') }}</p>
+      <form method="post" action="/contact/send">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="group" value="{{ group.id }}">
+        <label for="topic">{{ t('contact.topic') }}</label>
+        <select id="topic" name="topic" required>
+          {% for tp in topics %}<option value="{{ tp }}">{{ t('contact.topic.' ~ tp) }}</option>{% endfor %}
+        </select>
+        <label for="message">{{ t('contact.message') }}</label>
+        <textarea id="message" name="message" maxlength="2000" required></textarea>
+        <button class="btn" type="submit">{{ t('contact.send') }}</button>
+      </form>
+    {% endif %}
+
+    {% if mine %}
+      <h2>{{ t('contact.mine') }}</h2>
+      {% for c in mine %}
+        <div class="qa">
+          <p class="muted">{{ c.group_name }} · {{ t('contact.topic.' ~ c.topic) }} · {{ c.created_at|date('d.m H:i', 'Europe/Riga') }}</p>
+          <p>{{ c.message|linkify }}</p>
+          {% if c.answer %}<p><b>{{ t('contact.admin_answer') }}</b> {{ c.answer|linkify }}</p>{% else %}<p class="muted">{{ t('contact.waiting') }}</p>{% endif %}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

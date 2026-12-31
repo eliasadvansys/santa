@@ -1,0 +1,18 @@
+<?php
+
+// Copy to data/santa/config.local.php on the server (outside public_html) and fill in.
+// Written by the owner in the data directory. Never commit or deploy the real file.
+return [
+    'base_url' => 'https://santa.example.org',
+    'mail_from' => 'noreply@example.org',
+    'contact' => 'info@example.org',
+    // secret path for organisers (sign up + create groups): https://santa.example.org/<token>
+    // generate with: php -r 'echo bin2hex(random_bytes(24)), PHP_EOL;'
+    'organizer_token' => '',
+    'smtp' => [
+        'host' => 'localhost',
+        'port' => 587,
+        'user' => 'noreply@example.org',
+        'password' => '',
+    ],
+];

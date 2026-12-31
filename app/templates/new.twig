@@ -1,0 +1,30 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ group ? t('settings.title') : t('new.title') }}</h1>
+  <form method="post" action="{{ group ? '/g/' ~ group.id ~ '/settings' : '/new' }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="name">{{ t('new.name') }}<small>{{ t('new.name_hint') }}</small></label>
+    <input id="name" type="text" name="name" value="{{ form.name }}" maxlength="60" required>
+    {% if errors.name is defined %}<div class="err">{{ t(errors.name) }}</div>{% endif %}
+
+    <div class="row">
+      <div>
+        <label for="rec">{{ t('new.budget_recommended') }}</label>
+        <input id="rec" type="number" name="budget_recommended" value="{{ form.budget_recommended }}" min="1" inputmode="numeric" placeholder="50">
+      </div>
+      <div>
+        <label for="max">{{ t('new.budget_max') }}</label>
+        <input id="max" type="number" name="budget_max" value="{{ form.budget_max }}" min="1" inputmode="numeric" placeholder="70">
+      </div>
+    </div>
+    {% if errors.budget is defined %}<div class="err">{{ t(errors.budget) }}</div>{% endif %}
+
+    <label for="date">{{ t('new.date') }}</label>
+    <input id="date" type="date" name="exchange_date" value="{{ form.exchange_date }}">
+    {% if errors.exchange_date is defined %}<div class="err">{{ t(errors.exchange_date) }}</div>{% endif %}
+
+
+    <button class="btn" type="submit">{{ group ? t('settings.save') : t('new.submit') }}</button>
+  </form>
+  {% if group %}<a class="btn secondary" href="/g/{{ group.id }}">{{ t('confirm.cancel') }}</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('forgot.title') }}</h1>
+  {% if sent %}
+    <p>{{ t('forgot.sent') }}</p>
+    <a class="btn secondary" href="/login{% if invite %}?invite={{ invite }}{% endif %}">{{ t('login.submit') }}</a>
+  {% else %}
+    <p class="muted">{{ t(activate ? 'invite.activate' : 'forgot.text') }}</p>
+    <form method="post" action="/forgot{% if invite %}?invite={{ invite }}{% endif %}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="login">{{ t(activate ? 'field.email' : 'field.email_or_login') }}</label>
+      <input id="login" type="{{ activate ? 'email' : 'text' }}" name="login" autocomplete="{{ activate ? 'email' : 'username' }}" autocapitalize="none" required>
+      <button class="btn" type="submit">{{ t('forgot.submit') }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'layout.twig' %}
+{% block body %}
+  <h1>{{ t('profile.title') }}</h1>
+  <form method="post" action="/profile">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="login">{{ t('field.login') }}<small>{{ t('profile.login_fixed') }}</small></label>
+    <input id="login" type="text" value="{{ user.login }}" readonly>
+    <label for="name">{{ t('field.name') }}<small>{{ t('profile.name_hint') }}</small></label>
+    <input id="name" type="text" name="name" value="{{ form.name }}" maxlength="40" required>
+    {% if errors.name is defined %}<div class="err">{{ t(errors.name) }}</div>{% endif %}
+    <label for="email">{{ t('field.email_optional') }}<small>{{ t('field.email_hint') }}</small></label>
+    <input id="email" type="email" name="email" value="{{ form.email }}" autocomplete="email">
+    {% if errors.email is defined %}<div class="err">{{ t(errors.email) }}</div>{% endif %}
+
+    <h2>{{ t('profile.password_title') }}</h2>
+    <label for="new_password">{{ t('field.new_password') }}<small>{{ t('profile.password_keep') }}</small></label>
+    <input id="new_password" type="password" name="new_password" minlength="8" autocomplete="new-password">
+    <label for="new_password2">{{ t('field.password_repeat') }}</label>
+    <input id="new_password2" type="password" name="new_password2" minlength="8" autocomplete="new-password">
+    {% if errors.new_password is defined %}<div class="err">{{ t(errors.new_password) }}</div>{% endif %}
+
+    <label for="current_password">{{ t('field.current_password') }}<small>{{ t('profile.current_hint') }}</small></label>
+    <input id="current_password" type="password" name="current_password" autocomplete="current-password">
+    {% if errors.current_password is defined %}<div class="err">{{ t(errors.current_password) }}</div>{% endif %}
+    <button class="btn" type="submit">{{ t('profile.save') }}</button>
+  </form>
+  <a class="btn secondary" href="/">{{ t('nav.home') }}</a>
+{% endblock %}

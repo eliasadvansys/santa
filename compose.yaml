@@ -1,0 +1,27 @@
+services:
+  santa:
+    image: php:8.5-apache
+    ports:
+      - "127.0.0.1:${SANTA_PORT:-8002}:80"
+    volumes:
+      - ./app:/var/www/html:ro
+      - data:/data
+    environment:
+      SANTA_LOCAL: "1"
+      SANTA_DATA_DIR: /data
+      SANTA_BASE_URL: http://localhost:${SANTA_PORT:-8002}
+      SANTA_SMTP_HOST: mailpit
+      SANTA_SMTP_PORT: 1025
+      SANTA_ORGANIZER_TOKEN: ${SANTA_ORGANIZER_TOKEN:-}
+    command: >-
+      bash -ec "
+      sed -ri 's/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf &&
+      a2enmod rewrite headers expires &&
+      chown www-data /data &&
+      exec apache2-foreground"
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+volumes:
+  data:
