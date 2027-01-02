@@ -1,8 +1,14 @@
 # Secret Santa
 
 Read [README.md](README.md) for setup and testing. Run checks with PHP 8.5
-in Docker. Keep commits and documentation in English. Preserve the private
-repository until the owner explicitly approves publication. Never deploy from
+in Docker. Keep commits and documentation in English.
+
+Edit only the root `AGENTS.md` for shared instructions. `CLAUDE.md` and
+`.github/copilot-instructions.md` link here. The `.codex`, `.claude` and
+`.copilot` directories point to `.agents`. Keep tool-specific settings out
+of this shared directory. Reusable skills and plugins belong in Agent Marketplace.
+
+The source is public. The hosted service remains invitation-only. Never deploy from
 this checkout without a separate review and explicit owner approval.
 
 Keep config.local.php, environment files, data, logs and credentials out of

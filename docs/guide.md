@@ -1,6 +1,6 @@
 # Secret Santa guide
 
-[README](../README.md) · [Contributing](../CONTRIBUTING.md)
+[Documentation](README.md) · [Repository structure](structure.md) · [Contributing](../CONTRIBUTING.md)
 
 ## Server requirements
 
@@ -134,32 +134,11 @@ hear about get an entry with `notify` => false, or none.
 
 ## Code
 
-```text
-app/                        # web root
-  index.php                 # front controller, error page
-  .htaccess                 # rewrites to index.php; denies src, templates, lang, vendor, var, tests
-  src/App.php               # sessions, CSRF, routes and handlers
-  src/Repo.php              # all SQL
-  src/Db.php                # PDO SQLite connection and schema (created on first use)
-  src/Draw.php              # the draw: shuffle, one circle
-  src/Mailer.php            # SMTP via symfony/mailer, plain-text letters
-  src/I18n.php, lang/       # ru, en, lv, lt — same keys and placeholders (PHPUnit checks)
-  src/Config.php            # data folder, base URL, SMTP settings
-  src/Releases.php          # version list (newest first) and which notices a user has not closed
-  templates/                # Twig: layout (one card), pages
-  assets/                   # self-hosted fonts, licences and favicon
-  bin/remind.php            # daily cron: letter 3 days before the exchange date (CLI only, denied on the web)
-  tests/                    # PHPUnit (local only, not deployed)
-  config.local.php.example  # template for the server's config (not deployed)
-```
-
-Routes: `/invitations/{reference}`, `/invitations/{reference}/decline`, `/admin/password-reset`, `/`, `/groups`, `/g/{id}/name`, `/register`, `/login`, `/logout`, `/forgot`, `/reset`, `/profile`,
-`/contact` (+ `/contact/send`, `/contact/answer`), `/about`, `/history`,
-`/release/seen` (POST),
-`/language/{ru|en|lv|lt}`, `/new`, `/join/{token}`, `/g/{id}` and its POST actions
-`wish`, `draw`, `redraw`, `remove`, `reveal`, `remind`, `registration`, `invite/rotate`, and the
-owner's pages `/g/{id}/add` and `/g/{id}/member/{mid}`. Every POST carries a
-CSRF token; owner actions check the owner on the server.
+See the [repository structure](structure.md) for directory and file descriptions.
+The route table in [App.php](../app/src/App.php) maps HTTP methods and paths to
+handlers. Each POST requires a CSRF token. Group management actions check
+ownership on the server. For example, an owner can request a single disclosure
+through `POST /g/{id}/member/{mid}/reveal` after confirmation.
 
 ## Data
 

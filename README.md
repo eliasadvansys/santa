@@ -52,7 +52,9 @@ The Compose setup is for local development. Read the
 
 ## Project resources
 
-- [Configuration and group permissions](docs/guide.md#configuration)
+- [Documentation index](docs/README.md)
+- [Repository structure and file guide](docs/structure.md)
+- [Configuration](docs/guide.md#configuration) and [group permissions](docs/guide.md#how-groups-work)
 - [Data, backups and migrations](docs/guide.md#data)
 - [Known limitations](docs/guide.md#limitations)
 - [Contributing and testing](CONTRIBUTING.md)
